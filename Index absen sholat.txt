@@ -35,6 +35,7 @@
     <link rel="stylesheet" href="tahsin.css?v=2.2.0">
   <script src="pembelajaran_feature.js?v=1.0.0"></script>
   <link rel="stylesheet" href="pembelajaran.css?v=1.0.0">
+  <script src="menu_order.js?v=1.0.0"></script>
   <script src="./xlsx.full.min.js"></script>
   <script>
     if (typeof XLSX === 'undefined') {
@@ -6125,7 +6126,7 @@
         <span class="ni">👤</span>
         <span class="lbl">Akun</span>
       </button>
-      <button class="nav-item danger" onclick="logout()" title="Keluar dari Aplikasi">
+      <button class="nav-item danger" id="navKeluarSiswa" onclick="logout()" title="Keluar dari Aplikasi">
         <span class="ni">🚪</span>
         <span class="lbl">Keluar</span>
       </button>
@@ -6892,6 +6893,20 @@
               Supabase</button>
             <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;border-color:#fca5a5;"
               onclick="resetKoneksiSupabaseDefault()">🔄 Kembalikan ke Default</button>
+          </div>
+        </div>
+
+        <!-- Pengaturan Urutan Menu Dock (Admin & Siswa) -->
+        <div class="card set-card" id="cardAturUrutanMenu">
+          <div class="set-head">
+            <span class="set-ic">🔀</span>
+            <div>
+              <div class="set-t">Atur Urutan Menu (Geser / Pindah Posisi)</div>
+              <div class="set-d">Susun urutan tombol menu navigasi bawah untuk <b>Siswa</b> dan <b>Admin</b>. Siswa otomatis mengikuti susunan menu yang diatur oleh Admin di sini.</div>
+            </div>
+          </div>
+          <div id="menuOrderEditorWrap">
+            <div style="font-size:12px;color:var(--muted);padding:10px 0;">⏳ Memuat daftar menu...</div>
           </div>
         </div>
 
@@ -7674,9 +7689,9 @@
         Rapor</button>
       <button class="nav-item admin" id="navSetting" onclick="gotoAdminPage('Setting')"><span
           class="ni">⚙️</span>Pengaturan</button>
-      <button class="nav-item admin" onclick="sinkronkanSemuaAdmin(this)"
+      <button class="nav-item admin" id="navSinkronAdmin" onclick="sinkronkanSemuaAdmin(this)"
         title="Sinkronkan Data Siswa & Pengaturan"><span class="ni">🔄</span>Sinkronkan</button>
-      <button class="nav-item danger" onclick="logoutAdmin()"><span class="ni">🚪</span>Keluar</button>
+      <button class="nav-item danger" id="navKeluarAdmin" onclick="logoutAdmin()"><span class="ni">🚪</span>Keluar</button>
     </nav>
   </div>
 
@@ -11533,6 +11548,7 @@
         updateAdminPassHintUI(res.adminPass);
       }
       terapkanPengaturanSuaraUI(res);
+      if (typeof syncDanTerapkanUrutanMenu === 'function') syncDanTerapkanUrutanMenu();
     }
 
     function muatDaftarSiswaJikaPerlu(skipJikaSudahLogin) {
@@ -11869,6 +11885,7 @@
         updateBannerRamadhanSiswa();
       }
       if (typeof updateBannerPembelajaranSiswa === 'function') updateBannerPembelajaranSiswa();
+      if (typeof syncDanTerapkanUrutanMenu === 'function') syncDanTerapkanUrutanMenu();
       gotoTab('Absen'); renderGrid();
       if (gridTimer) clearInterval(gridTimer);
       gridTimer = setInterval(function () { if (SISWA && !$('tabAbsen').classList.contains('hidden')) renderGrid(); }, 30000);
@@ -12773,6 +12790,8 @@
         if (typeof initAdminRapor === 'function') initAdminRapor();
       } else if (page === 'Setting') {
         muatPengaturan();
+        if (typeof syncDanTerapkanUrutanMenu === 'function') syncDanTerapkanUrutanMenu();
+        if (typeof renderEditorUrutanMenuAdmin === 'function') renderEditorUrutanMenuAdmin();
         if (!SISWA_ADMIN || !SISWA_ADMIN.length) {
           gas().withSuccessHandler(function (res) {
             if (res && res.success) {
