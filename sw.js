@@ -1,5 +1,5 @@
 // Service Worker untuk S I I P - Sistem Informasi Ibadah Pelajar (PWA / WebAPK)
-const CACHE_NAME = 'siip-pwa-v30';
+const CACHE_NAME = 'siip-pwa-v31';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -9,6 +9,8 @@ const ASSETS_TO_CACHE = [
   './tahsin_games.js',
   './tahsin_feature.js',
   './tahsin.css',
+  './pembelajaran_feature.js',
+  './pembelajaran.css',
   './xlsx.full.min.js',
   './jszip.min.js',
   './manifest.json',
